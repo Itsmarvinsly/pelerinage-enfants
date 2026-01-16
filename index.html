@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Inscription – Pèlerinage enfants</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+:root{
+  --primary:#6c4ccf;
+  --secondary:#f3e9ff;
+  --accent:#27ae60;
+  --dark:#2c2c54;
+}
+*{box-sizing:border-box}
+body{
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:linear-gradient(135deg,#ece9ff,#fdfbff);
+  margin:0;
+  min-height:100vh;
+}
+.container{
+  max-width:760px;
+  margin:50px auto;
+  background:#fff;
+  padding:35px;
+  border-radius:18px;
+  box-shadow:0 20px 40px rgba(0,0,0,.12);
+  animation:fadeIn .8s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+h1{
+  text-align:center;
+  color:var(--primary);
+  margin-bottom:10px;
+}
+h3{
+  margin-top:30px;
+  color:var(--dark);
+  border-left:5px solid var(--primary);
+  padding-left:10px;
+}
+label{
+  display:block;
+  margin-top:18px;
+  font-weight:600;
+  color:#333;
+}
+input,select,textarea{
+  width:100%;
+  padding:12px 14px;
+  margin-top:6px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  font-size:15px;
+  transition:.3s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--secondary);
+}
+.radio-group{margin-top:8px}
+.radio-group label{margin-right:20px;font-weight:500}
+button{
+  margin-top:25px;
+  width:100%;
+  padding:14px;
+  background:var(--primary);
+  color:#fff;
+  font-size:16px;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  transition:.3s;
+}
+button:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(0,0,0,.15)}
+#recu{
+  background:var(--secondary);
+  padding:20px;
+  border-radius:14px;
+}
+footer{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  text-align:center;
+  padding:10px 0;
+  font-size:13px;
+  color:#777;
+  background:#fff;
+  border-top:1px solid #eee;
+}
+@media print{
+  .site-footer{display:none}
+}
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Inscription en ligne<br>Pèlerinage enfants</h1>
+
+    <form onsubmit="return apresInscription()">
+      <h3>Informations sur l'enfant</h3>
+
+      <label>Nom *</label>
+      <input type="text" required />
+
+      <label>Prénom *</label>
+      <input type="text" required />
+
+      <label>Date de naissance *</label>
+      <input type="date" required />
+
+      <label>Taille de T‑shirt *</label>
+      <select required>
+        <option value="">-- Choisir --</option>
+        <option>S1</option>
+        <option>S2</option>
+        <option>S3</option>
+        <option>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+
+      <label>Allergies de l'enfant *</label>
+      <textarea required></textarea>
+
+      <label>Médicaments pris *</label>
+      <textarea required></textarea>
+
+      <label>Année de catéchisme *</label>
+      <select required>
+        <option value="">-- Choisir --</option>
+        <option>1ère année</option>
+        <option>2e année</option>
+        <option>3e année</option>
+        <option>4e année</option>
+        <option>5e année</option>
+      </select>
+
+      <label>Baptisé *</label>
+      <div class="radio-group">
+        <label><input type="radio" name="baptise" required /> Oui</label>
+        <label><input type="radio" name="baptise" /> Non</label>
+      </div>
+
+      <h3>Contact des parents</h3>
+
+      <label>Nom du parent *</label>
+      <input type="text" id="parentNom" required />
+
+      <label>Numéro de téléphone *</label>
+      <input type="tel" id="parentTel" required />
+
+      <label>Adresse *</label>
+      <textarea required></textarea>
+
+      <button type="submit">Envoyer l'inscription</button>
+      <div id="recu" style="display:none;margin-top:20px;">
+        <hr />
+        <p style="color:green;font-weight:bold;">Inscription envoyée avec succès ✅</p>
+        <button type="button" onclick="window.print()" style="background:#2980b9;margin-top:10px;">Imprimer le reçu</button>
+        <button type="button" onclick="telechargerPDF()" style="background:#8e44ad;margin-top:10px;">Télécharger le reçu (PDF)</button>
+      </div>
+    </form>
+
+    <button type="button" onclick="ouvrirLoginAdmin()" style="background:#333;margin-top:30px;">Espace Administrateur</button>
+
+    <footer class="site-footer">
+      © 2026 – Pèlerinage enfants NDPST
+    </footer>
+  </div>
+
+<script>
+  function genererCode(){
+    return 'REC-' + Math.random().toString(36).substring(2,8).toUpperCase();
+  }
+
+  function apresInscription() {
+    const data = {
+      nomEnfant: document.querySelectorAll('input')[0].value,
+      prenomEnfant: document.querySelectorAll('input')[1].value,
+      parent: document.getElementById('parentNom').value,
+      telephone: document.getElementById('parentTel').value,
+      date: new Date().toLocaleString(),
+      code: genererCode()
+    };
+
+    let inscrits = JSON.parse(localStorage.getItem('inscrits') || '[]');
+    inscrits.push(data);
+    localStorage.setItem('inscrits', JSON.stringify(inscrits));
+
+    localStorage.setItem('dernierRecu', JSON.stringify(data));
+
+    window.location.href = 'recu.html';
+    return false;
+  }
+
+  function ouvrirLoginAdmin(){
+    let w = window.open('','_blank','width=420,height=520');
+    w.document.write(`
+    <html><head><title>Login Admin</title>
+    <style>
+      body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#6c4ccf,#a084e8);height:100vh;display:flex;align-items:center;justify-content:center}
+      .login-box{background:#fff;width:320px;padding:30px;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);animation:fade .6s ease}
+      @keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1}}
+      h2{text-align:center;color:#6c4ccf;margin-bottom:20px}
+      label{font-weight:600;font-size:14px}
+      input{width:100%;padding:12px;margin:8px 0 18px;border-radius:10px;border:1px solid #ddd;font-size:14px}
+      input:focus{outline:none;border-color:#6c4ccf;box-shadow:0 0 0 3px #ede7ff}
+      button{width:100%;padding:12px;border:none;border-radius:12px;background:#6c4ccf;color:#fff;font-size:15px;cursor:pointer;transition:.3s}
+      button:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(0,0,0,.2)}
+      .error{color:red;text-align:center;margin-top:10px;font-size:13px}
+    </style></head>
+    <body>
+      <div class="login-box">
+        <h2>Espace Administrateur</h2>
+        <label>Identifiant</label>
+        <input id="user" placeholder="admin">
+        <label>Mot de passe</label>
+        <input id="pass" type="password" placeholder="••••••">
+        <button onclick="login()">Se connecter</button>
+        <div id="err" class="error"></div>
+      </div>
+      <script>
+        function login(){
+          const u=document.getElementById('user').value;
+          const p=document.getElementById('pass').value;
+          if(u==='admin' && p==='1234'){
+            window.opener.ouvrirAdminPanel();
+            window.close();
+          }else{
+            document.getElementById('err').innerText='Identifiants incorrects';
+          }
+        }
+      <\/script>
+    </body></html>`);
+  }
+
+  function ouvrirAdminPanel(){
+    let inscrits = JSON.parse(localStorage.getItem('inscrits') || '[]');
+    let html = '<h2>Liste des inscrits</h2><table border=1 cellpadding=8><tr><th>#</th><th>Nom enfant</th><th>Prénom</th><th>Parent</th><th>Téléphone</th></tr>';
+    inscrits.forEach((i,idx)=>{
+      html += `<tr><td>${idx+1}</td><td>${i[0]}</td><td>${i[1]}</td><td>${i[i.length-2]}</td><td>${i[i.length-1]}</td></tr>`;
+    });
+    html += '</table><br><button onclick="window.print()">Imprimer la liste</button>';
+    let w = window.open('');
+    w.document.write(html);
+  }
+
+  function telechargerPDF(){
+    let code = prompt('Code administrateur :');
+    if(code !== 'admin123'){
+      alert('Accès refusé');
+      return;
+    }
+    let inscrits = JSON.parse(localStorage.getItem('inscrits') || '[]');
+    let html = '<h2>Liste des inscrits</h2><table border=1 cellpadding=8><tr><th>#</th><th>Données</th></tr>';
+    inscrits.forEach((i,idx)=>{
+      html += `<tr><td>${idx+1}</td><td>${i.join(' | ')}</td></tr>`;
+    });
+    html += '</table><br><button onclick="window.print()">Imprimer la liste</button>';
+    let w = window.open('');
+    w.document.write(html);
+  }
+
+  function telechargerPDF() {
+    document.getElementById('recu').style.display = 'block';
+    window.scrollTo(0, document.body.scrollHeight);
+    return false;
+  }
+
+  function telechargerPDF() {
+    alert("Fonction PDF prête. Pour un vrai PDF automatique, il faut connecter une librairie ou un serveur.");
+    window.print();
+  }
+</script>
+
+</body>
+</html>

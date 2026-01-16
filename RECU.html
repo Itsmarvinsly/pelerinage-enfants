@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reçu d'inscription</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body{
+      font-family:'Segoe UI',Arial,sans-serif;
+      background:linear-gradient(135deg,#ece9ff,#fdfbff);
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .recu{
+      background:#fff;
+      width:420px;
+      padding:30px;
+      border-radius:18px;
+      box-shadow:0 20px 40px rgba(0,0,0,.15);
+    }
+    h2{
+      text-align:center;
+      color:#6c4ccf;
+      margin-bottom:10px;
+    }
+    .code{
+      text-align:center;
+      font-size:20px;
+      font-weight:bold;
+      color:#27ae60;
+      margin:15px 0;
+    }
+    .ligne{
+      margin:8px 0;
+      font-size:15px;
+    }
+    .ligne span{
+      font-weight:600;
+    }
+    button{
+      width:100%;
+      padding:12px;
+      margin-top:15px;
+      border:none;
+      border-radius:12px;
+      background:#6c4ccf;
+      color:#fff;
+      font-size:15px;
+      cursor:pointer;
+    }
+    button.print{background:#2980b9}
+    footer{
+      text-align:center;
+      margin-top:20px;
+      font-size:13px;
+      color:#777;
+    }
+    @media print{
+      button, footer{display:none}
+      body{background:#fff}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="recu" id="zoneRecu">
+    <h2>Reçu d'inscription</h2>
+    <p style="text-align:center;">Pèlerinage enfants – NDPST</p>
+
+    <div class="code" id="code"></div>
+
+    <div class="ligne"><span>Nom de l'enfant :</span> <span id="nom"></span></div>
+    <div class="ligne"><span>Prénom :</span> <span id="prenom"></span></div>
+    <div class="ligne"><span>Parent :</span> <span id="parent"></span></div>
+    <div class="ligne"><span>Téléphone :</span> <span id="tel"></span></div>
+    <div class="ligne"><span>Date :</span> <span id="date"></span></div>
+
+    <button class="print" onclick="window.print()">Imprimer le reçu</button>
+    <button onclick="window.print()">Télécharger en PDF</button>
+
+    <footer>© 2026 – Pèlerinage enfants NDPST</footer>
+  </div>
+
+<script>
+  const recu = JSON.parse(localStorage.getItem('dernierRecu'));
+  if(!recu){
+    alert('Aucun reçu trouvé');
+  }else{
+    document.getElementById('code').innerText = 'CODE : ' + recu.code;
+    document.getElementById('nom').innerText = recu.nomEnfant;
+    document.getElementById('prenom').innerText = recu.prenomEnfant;
+    document.getElementById('parent').innerText = recu.parent;
+    document.getElementById('tel').innerText = recu.telephone;
+    document.getElementById('date').innerText = recu.date;
+  }
+</script>
+
+</body>
+</html>
